@@ -72,8 +72,8 @@ def run():
         badge("8")
         page.locator("iframe").evaluate("frame => frame.remove()")
         badge("4")
-        def choose(choice):
-            page.locator("#e").click(button="right")
+        def choose(choice, selector="#e"):
+            page.locator(selector).click(button="right")
             page.keyboard.press("Escape")
             worker.evaluate("""async ([url, choice]) => {
               const [tab] = await chrome.tabs.query({active:true,lastFocusedWindow:true});
@@ -87,9 +87,26 @@ def run():
         other = ctx.new_page()
         other.goto("https://another.test/")
         expect(other.locator("#a")).to_have_attribute("autocomplete", "given-name")
-        assert other.locator("#e").get_attribute("autocomplete") is None
-        other.close()
+        other_field = other.locator("#e")
+        other_field.evaluate("e => e.id = 'different'")
+        other_field = other.locator("#different")
+        expect(other_field).to_have_attribute("autocomplete", "organization")
+        other_field.evaluate("e => e.setAttribute('aria-label','Postort')")
+        expect(other_field).to_have_attribute("autocomplete", "address-level2")
+        other_field.evaluate("e => e.removeAttribute('aria-label')")
+        expect(other_field).to_have_attribute("autocomplete", "organization")
+        page.bring_to_front()
         choose("forget")
+        expect(other_field).not_to_have_attribute("autocomplete", "organization")
+        choose("organization", "#c")
+        attr("#c", "organization")
+        page.reload()
+        attr("#c", "organization")
+        other.reload()
+        expect(other.locator("#c")).to_have_attribute("autocomplete", "address-level2")
+        choose("forget", "#c")
+        attr("#c", "address-level2")
+        other.close()
         badge("4")
         expect(page.locator("#e")).not_to_have_attribute("autocomplete", "organization")
 

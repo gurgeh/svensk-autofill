@@ -10,7 +10,7 @@ För att använda Bitwardens meny för adresser behöver du en sparad identitet 
 
 ## Rätta ett fält
 
-Högerklicka i ett textfält och välj **Kom ihåg som** och fälttypen. Regeln börjar gälla direkt och känns igen på samma ursprung (protokoll, värd och port), formulär och fältbeskrivning. Om Bitwardens redan öppna meny visar gamla förslag, ladda om sidan. **Lämna omärkt** stänger av tilläggets märkning för fältet. **Glöm min regel** återgår till automatisk matchning.
+Högerklicka i ett textfält och välj **Kom ihåg som** och fälttypen. Regeln börjar gälla direkt. På andra sajter används dina sparade kopplingar när de inbyggda reglerna saknar träff. Samma etikett, aria-text eller platshållare kan ge träff även om fältets id skiljer sig. För fält utan sådana texter jämförs namn med namn och id med id. Motstridiga kopplingar ger ingen automatisk märkning. På ursprungsfältet gäller ditt uttryckliga val. Om Bitwardens redan öppna meny visar gamla förslag, ladda om sidan. **Lämna omärkt** stänger av tilläggets märkning för fältet. **Glöm min regel** tar bort kopplingen där du skapade den. Alla öppna sidor uppdateras.
 
 Matchningen använder exakta etiketter, aria-texter och platshållare. Utan sådan text prövas fältets namn och id. Webbplatsens egna autocomplete-instruktioner har företräde. Ändrade formulär klassas om. Webbkomponenter med interna shadow DOM-fält och fält utan igenkänningstecken kräver ytterligare stöd. Personnummer saknar standardtoken.
 

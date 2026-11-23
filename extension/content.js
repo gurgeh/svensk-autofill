@@ -4,6 +4,7 @@
     (!(field instanceof HTMLInputElement) || ["text", "email", "tel", "number"].includes(field.type));
   const prefix = "rule:" + location.origin + "/";
   const rules = new Map();
+  const learned = new Map();
   const applied = new WeakMap();
   let clicked;
 
@@ -33,11 +34,35 @@
     return { labels, id, name, key };
   }
 
-  function infer({ labels, id, name }) {
-    // An unknown visible description can distinguish e.g. a recipient or gift card.
-    const candidates = labels.length ? labels : [name, id].map(normalize);
-    const matches = new Set(candidates.map(value => aliases.get(value)).filter(Boolean));
+  function lookup(candidates, dictionary) {
+    const matches = new Set(candidates.filter(value => dictionary.has(value)).map(value => dictionary.get(value)));
     return matches.size === 1 ? matches.values().next().value : null;
+  }
+
+  function learnedKeys({ labels, id, name }) {
+    if (labels.length) return labels.map(label => "label:" + label);
+    return [name && "name:" + normalize(name), id && "id:" + normalize(id)].filter(Boolean);
+  }
+
+  function rebuildLearnedRules() {
+    learned.clear();
+    for (const [key, type] of rules) {
+      if (!Object.hasOwn(fieldNames, type)) continue;
+      // Existing site rules encode the field description after the origin.
+      const start = key.indexOf("/[");
+      if (start < 0) continue;
+      const [, , name, id, labels] = JSON.parse(key.slice(start + 1));
+      for (const signal of learnedKeys({ labels, id, name })) {
+        if (!learned.has(signal)) learned.set(signal, type);
+        else if (learned.get(signal) !== type) learned.set(signal, null);
+      }
+    }
+  }
+
+  function infer(data) {
+    const candidates = data.labels.length ? data.labels : [data.name, data.id].map(normalize);
+    if (candidates.some(value => aliases.has(value))) return lookup(candidates, aliases);
+    return lookup(learnedKeys(data), learned);
   }
 
   function update(field) {
@@ -140,14 +165,16 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
     for (const [key, change] of Object.entries(changes)) {
-      if (!key.startsWith(prefix)) continue;
+      if (!key.startsWith("rule:")) continue;
       if (change.newValue === undefined) rules.delete(key);
       else rules.set(key, change.newValue);
     }
+    rebuildLearnedRules();
     schedule();
   });
   chrome.storage.local.get(null).then(entries => {
-    for (const [key, value] of Object.entries(entries)) if (key.startsWith(prefix)) rules.set(key, value);
+    for (const [key, value] of Object.entries(entries)) if (key.startsWith("rule:")) rules.set(key, value);
+    rebuildLearnedRules();
     schedule();
   });
   schedule();
