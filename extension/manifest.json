@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Svensk autofyll",
+  "version": "0.1.0",
+  "description": "Märker upp svenska formulär för webbläsarens och Bitwardens autofyll.",
+  "icons": {"16": "icons/s-16.png", "24": "icons/s-24.png", "32": "icons/s-32.png", "48": "icons/s-48.png", "128": "icons/s-128.png"},
+  "action": { "default_icon": {"16": "icons/s-16.png", "24": "icons/s-24.png", "32": "icons/s-32.png"} },
+  "permissions": ["contextMenus", "storage", "webNavigation"],
+  "background": { "service_worker": "menu.js" },
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*"],
+    "js": ["fields.js", "content.js"],
+    "run_at": "document_start",
+    "all_frames": true
+  }]
+}
